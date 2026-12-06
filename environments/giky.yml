@@ -1,0 +1,8 @@
+name: giky
+variables:
+  - name: baseURL
+    value: https://gikyapi.com
+  - name: taskId
+    value: ''
+  - name: gikyApiKey
+    secret: true

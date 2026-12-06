@@ -1,0 +1,26 @@
+info:
+  name: Read public model catalog
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: '{{baseURL}}/api/catalog'
+  auth: none
+  headers:
+    - name: Accept
+      value: application/json
+settings:
+  encodeUrl: true
+  timeout: 15000
+  followRedirects: false
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Catalog has USD model metadata", function () {
+          expect(res.getStatus()).to.equal(200);
+          const data = res.getBody();
+          expect(data.currency).to.equal("USD");
+          expect(data.models).to.be.an("array").and.not.be.empty;
+          expect(data.models[0].slug).to.be.a("string");
+        });

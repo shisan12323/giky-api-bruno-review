@@ -1,0 +1,16 @@
+name: Verify Giky API OpenCollection with Bruno
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Execute the native collection against a synthetic local server
+        run: |
+          npm install --global @usebruno/cli@4.4.0
+          bru --version
+          python3 verify.py

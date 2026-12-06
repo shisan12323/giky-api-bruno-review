@@ -1,0 +1,37 @@
+info:
+  name: Review an existing task status
+  type: http
+  seq: 2
+http:
+  method: GET
+  url: '{{baseURL}}/v1/tasks/{{taskId}}'
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: '{{gikyApiKey}}'
+settings:
+  encodeUrl: true
+  timeout: 15000
+  followRedirects: false
+runtime:
+  scripts:
+    - type: before-request
+      code: |
+        const taskId = bru.getVar("taskId") || bru.getEnvVar("taskId");
+        const key = bru.getVar("gikyApiKey") || bru.getEnvVar("gikyApiKey");
+        if (!taskId || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(taskId)) {
+          throw new Error("Set the existing task UUID in taskId before sending.");
+        }
+        if (!key) {
+          throw new Error("Set your authorized Giky API key in the local secret variable gikyApiKey.");
+        }
+    - type: tests
+      code: |
+        test("Status belongs to the requested existing task", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body.id).to.equal(bru.getVar("taskId") || bru.getEnvVar("taskId"));
+          expect(body.status).to.be.oneOf(["queued", "submitting", "running", "succeeded", "failed", "needs_review"]);
+        });
